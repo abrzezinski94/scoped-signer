@@ -1,0 +1,62 @@
+{
+  "name": "scoped-signer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Give your bot a key that can only do what you allow. The rules live on chain, in Squads.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abrzezinski94/scoped-signer.git"
+  },
+  "bugs": "https://github.com/abrzezinski94/scoped-signer/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./transfer": {
+      "types": "./dist/transfer/index.d.ts",
+      "default": "./dist/transfer/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest/index.d.ts",
+      "default": "./dist/manifest/index.js"
+    }
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "pretypecheck": "npm run build",
+    "typecheck": "tsc",
+    "prelint": "npm run build",
+    "lint": "biome check . && publint",
+    "pretest": "npm run build",
+    "test": "node --test 'test/**/*.test.ts'",
+    "prequickstart": "npm run build",
+    "quickstart": "node examples/quickstart.ts",
+    "fetch-programs": "node scripts/fetch-programs.ts",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "@solana/kit": "^8.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@solana-program/system": "0.16.0",
+    "@solana-program/token": "0.19.0",
+    "@solana/kit": "8.7.0",
+    "@sqds/smart-account-core": "0.1.0",
+    "@types/node": "26.6.12",
+    "litesvm": "1.6.5",
+    "publint": "0.3.25",
+    "typescript": "7.1.2"
+  }
+}

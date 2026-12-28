@@ -1,0 +1,55 @@
+name: test
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22.18.0, latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      # Saves the download. It is no archive: GitHub deletes a cache that is unused for 7 days.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: programs
+        with:
+          path: .programs
+          key: programs-${{ hashFiles('src/programs.ts', 'src/manifest/market.ts') }}
+      - if: steps.programs.outputs.cache-hit != 'true'
+        run: npm run fetch-programs
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint
+      - name: Test with the oldest Kit
+        run: |
+          npm install --no-save --ignore-scripts @solana/kit@8.6.0
+          npm test
+      - name: Install from git into an empty project
+        run: |
+          mkdir "$RUNNER_TEMP/user"
+          cd "$RUNNER_TEMP/user"
+          npm init --yes
+          npm install "git+file://$GITHUB_WORKSPACE" @solana/kit@8.7.0
+          node --input-type=module --eval "await import('scoped-signer'); await import('scoped-signer/transfer'); await import('scoped-signer/manifest')"
+  mainnet-pin:
+    # Fails on the day one of the programs is upgraded. GitHub stops the schedule after 60 days without
+    # activity in the repository, so users call verifyPrograms.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run fetch-programs

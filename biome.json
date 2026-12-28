@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true, "defaultBranch": "main" },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useMaxParams": { "level": "error", "options": { "max": 2 } },
+        "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 40 } }
+      },
+      "style": { "noNonNullAssertion": "error" },
+      "suspicious": { "noExplicitAny": "error" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["test/**", "examples/**", "scripts/**"],
+      "linter": {
+        "rules": { "complexity": { "noExcessiveLinesPerFunction": "off", "useMaxParams": "off" } }
+      }
+    }
+  ]
+}
